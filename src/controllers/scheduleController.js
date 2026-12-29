@@ -34,7 +34,7 @@ const saveUserSchedule = async (req, res) => {
     const result = await UserSchedule.findOneAndUpdate(
       { userId, date },
       { $push: { schedules } },
-      { upsert: true, new: true },
+      { upsert: true, returnDocument: "after" },
     );
 
     res
@@ -55,7 +55,7 @@ const deleteUserSchedule = async (req, res) => {
     const userSchedule = await UserSchedule.findOneAndUpdate(
       { userId, date },
       { $pull: { schedules: scheduleIdObject } },
-      { new: true },
+      { returnDocument: "after" },
     );
 
     if (userSchedule.schedules.length === 0) {
@@ -82,7 +82,7 @@ const updateUserSchedule = async (req, res) => {
     const userSchedule = await UserSchedule.findOneAndUpdate(
       { userId, date, "schedules.scheduleId": updatedSchedule.scheduleId },
       { $set: { "schedules.$": updatedSchedule } },
-      { new: true },
+      { returnDocument: "after" },
     );
 
     res.json({

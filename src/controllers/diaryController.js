@@ -37,7 +37,7 @@ const saveUserDiary = async (req, res) => {
     const userDiary = await UserDiary.findOneAndUpdate(
       { userId, date },
       { diary: diaryObject },
-      { new: true, upsert: true },
+      { returnDocument: "after", upsert: true },
     );
 
     res.json({

@@ -28,7 +28,7 @@ const saveUserPlan = async (req, res) => {
     const userPlan = await UserPlan.findOneAndUpdate(
       { userId, date },
       { $push: { plans: planObject } },
-      { upsert: true, new: true },
+      { upsert: true, returnDocument: "after" },
     );
 
     res.json({
@@ -51,7 +51,7 @@ const deleteUserPlan = async (req, res) => {
     const userPlan = await UserPlan.findOneAndUpdate(
       { userId, date },
       { $pull: { plans: planIdObject } },
-      { new: true },
+      { returnDocument: "after" },
     );
 
     if (userPlan.plans.length === 0) {
@@ -78,7 +78,7 @@ const updateUserPlan = async (req, res) => {
     const userPlan = await UserPlan.findOneAndUpdate(
       { userId, date, "plans.planId": updatedPlan.planId },
       { $set: { "plans.$": updatedPlan } },
-      { new: true },
+      { returnDocument: "after" },
     );
 
     res.json({
