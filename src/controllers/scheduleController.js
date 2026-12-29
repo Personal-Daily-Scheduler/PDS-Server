@@ -70,7 +70,7 @@ const deleteUserSchedule = async (req, res) => {
   } catch (error) {
     console.error(error);
 
-    res.status(500).json({ result: false, message: error.message });
+    res.status(500).json({ result: false, message: "내부 서버 오류" });
   }
 };
 
@@ -93,7 +93,7 @@ const updateUserSchedule = async (req, res) => {
   } catch (error) {
     console.error(error);
 
-    res.status(500).json({ result: false, message: error.message });
+    res.status(500).json({ result: false, message: "내부 서버 오류" });
   }
 };
 

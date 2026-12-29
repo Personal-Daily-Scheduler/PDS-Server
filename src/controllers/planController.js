@@ -39,7 +39,7 @@ const saveUserPlan = async (req, res) => {
   } catch (error) {
     console.error(error);
 
-    res.status(500).json({ result: false, message: error.message });
+    res.status(500).json({ result: false, message: "내부 서버 오류" });
   }
 };
 
@@ -66,7 +66,7 @@ const deleteUserPlan = async (req, res) => {
   } catch (error) {
     console.error(error);
 
-    res.status(500).json({ result: false, message: error.message });
+    res.status(500).json({ result: false, message: "내부 서버 오류" });
   }
 };
 
@@ -89,7 +89,7 @@ const updateUserPlan = async (req, res) => {
   } catch (error) {
     console.error(error);
 
-    res.status(500).json({ result: false, message: error.message });
+    res.status(500).json({ result: false, message: "내부 서버 오류" });
   }
 };
 

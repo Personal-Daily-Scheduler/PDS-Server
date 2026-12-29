@@ -3,9 +3,19 @@ const jwt = require("jsonwebtoken");
 const User = require("../models/Users");
 const CONFIG = require("../constants/config");
 
+const isFilledString = (value) =>
+  typeof value === "string" && value.trim() !== "";
+
 const registerUser = async (req, res) => {
   try {
-    const { username, email, password } = req.body;
+    const { username, email, password } = req.body ?? {};
+
+    if (![username, email, password].every(isFilledString)) {
+      return res.status(400).json({
+        result: false,
+        message: "이름, 이메일, 비밀번호를 모두 입력해주세요.",
+      });
+    }
 
     const existingCheck = await User.findOne({ email });
 
@@ -23,63 +33,52 @@ const registerUser = async (req, res) => {
 
     res.status(201).json({ result: true, message: "회원가입에 성공했습니다." });
   } catch (error) {
-    res.status(500).json({ result: false, error: "내부 서버 오류 발생" });
+    console.error(error);
+
+    res.status(500).json({ result: false, message: "내부 서버 오류" });
   }
 };
 
 const loginUser = async (req, res) => {
-  console.log("client 로그인 요청1", req.body);
-
   try {
-    const { userId, password } = req.body;
+    const { userId, password } = req.body ?? {};
 
-    console.log("client 로그인 요청2", userId, password);
-
-    console.log("client 로그인 요청3", userId, password);
-
-    const user = await User.findOne({ email: userId });
-
-    console.log("몽고 db 유저 조회", user);
-    
-    if (!user) {
-      return res.status(401).json({
+    if (![userId, password].every(isFilledString)) {
+      return res.status(400).json({
         result: false,
-        message: "존재하지 않는 아이디거나 아이디가 일치하지 않습니다.",
+        message: "아이디와 비밀번호를 입력해주세요.",
       });
     }
 
-    bcrypt.compare(password, user.password, (bcryptErr, isMatch) => {
-      if (bcryptErr) {
-        console.log()
-        return res
-          .status(500)
-          .json({ result: false, message: "로그인 중 오류가 발생했습니다." });
-      }
+    const user = await User.findOne({ email: userId });
+    const isMatch = user && (await bcrypt.compare(password, user.password));
 
-      if (isMatch) {
-        const token = jwt.sign(
-          { userId: user._id, email: user.email },
-          CONFIG.SECRET_KEY,
-          { expiresIn: "1h" },
-        );
+    // 가입된 이메일인지 추측할 수 없도록 실패 메시지를 구분하지 않습니다.
+    if (!isMatch) {
+      return res.status(401).json({
+        result: false,
+        message: "아이디 또는 비밀번호가 일치하지 않습니다.",
+      });
+    }
 
-        const userObject = {
-          token,
-          userId: user.email,
-          username: user.username,
-        };
+    const token = jwt.sign(
+      { userId: user._id, email: user.email },
+      CONFIG.SECRET_KEY,
+      { expiresIn: "1h" },
+    );
 
-        return res.status(200).json({
-          result: true,
-          message: "로그인에 성공했습니다.",
-          data: userObject,
-        });
-      }
-      return res
-        .status(401)
-        .json({ result: false, message: "비밀번호가 일치하지 않습니다." });
+    return res.status(200).json({
+      result: true,
+      message: "로그인에 성공했습니다.",
+      data: {
+        token,
+        userId: user.email,
+        username: user.username,
+      },
     });
   } catch (error) {
+    console.error(error);
+
     res.status(500).json({ result: false, message: "내부 서버 오류" });
   }
 };
