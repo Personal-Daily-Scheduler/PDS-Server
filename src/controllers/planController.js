@@ -28,7 +28,7 @@ const saveUserPlan = async (req, res) => {
     const userPlan = await UserPlan.findOneAndUpdate(
       { userId, date },
       { $push: { plans: planObject } },
-      { upsert: true, new: true },
+      { upsert: true, returnDocument: "after" },
     );
 
     res.json({
@@ -39,7 +39,7 @@ const saveUserPlan = async (req, res) => {
   } catch (error) {
     console.error(error);
 
-    res.status(500).json({ result: false, message: error.message });
+    res.status(500).json({ result: false, message: "내부 서버 오류" });
   }
 };
 
@@ -51,7 +51,7 @@ const deleteUserPlan = async (req, res) => {
     const userPlan = await UserPlan.findOneAndUpdate(
       { userId, date },
       { $pull: { plans: planIdObject } },
-      { new: true },
+      { returnDocument: "after" },
     );
 
     if (userPlan.plans.length === 0) {
@@ -66,7 +66,7 @@ const deleteUserPlan = async (req, res) => {
   } catch (error) {
     console.error(error);
 
-    res.status(500).json({ result: false, message: error.message });
+    res.status(500).json({ result: false, message: "내부 서버 오류" });
   }
 };
 
@@ -78,7 +78,7 @@ const updateUserPlan = async (req, res) => {
     const userPlan = await UserPlan.findOneAndUpdate(
       { userId, date, "plans.planId": updatedPlan.planId },
       { $set: { "plans.$": updatedPlan } },
-      { new: true },
+      { returnDocument: "after" },
     );
 
     res.json({
@@ -89,7 +89,7 @@ const updateUserPlan = async (req, res) => {
   } catch (error) {
     console.error(error);
 
-    res.status(500).json({ result: false, message: error.message });
+    res.status(500).json({ result: false, message: "내부 서버 오류" });
   }
 };
 

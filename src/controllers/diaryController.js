@@ -25,7 +25,9 @@ const getUserDiaries = async (req, res) => {
       data: userDiaries,
     });
   } catch (error) {
-    return res.json({ result: false, message: error.message });
+    console.error(error);
+
+    return res.json({ result: false, message: "내부 서버 오류" });
   }
 };
 
@@ -37,7 +39,7 @@ const saveUserDiary = async (req, res) => {
     const userDiary = await UserDiary.findOneAndUpdate(
       { userId, date },
       { diary: diaryObject },
-      { new: true, upsert: true },
+      { returnDocument: "after", upsert: true },
     );
 
     res.json({
@@ -48,7 +50,7 @@ const saveUserDiary = async (req, res) => {
   } catch (error) {
     console.error(error);
 
-    res.status(500).json({ result: false, message: error.message });
+    res.status(500).json({ result: false, message: "내부 서버 오류" });
   }
 };
 
@@ -71,7 +73,9 @@ const deleteUserDiary = async (req, res) => {
       deletedDiary,
     });
   } catch (error) {
-    return res.status(500).json({ result: false, message: error.message });
+    console.error(error);
+
+    return res.status(500).json({ result: false, message: "내부 서버 오류" });
   }
 };
 
