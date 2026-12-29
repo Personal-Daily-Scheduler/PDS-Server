@@ -1,9 +1,12 @@
 const express = require("express");
+const authenticateUser = require("../middlewares/authenticateUser");
 const planController = require("../controllers/planController");
 const scheduleController = require("../controllers/scheduleController");
 const diaryController = require("../controllers/diaryController");
 
 const router = express.Router();
+
+router.use("/:userId", authenticateUser);
 
 router.get("/:userId/diaries/plans", planController.getUserPlans);
 router.get("/:userId/diaries/schedules", scheduleController.getUserSchedules);

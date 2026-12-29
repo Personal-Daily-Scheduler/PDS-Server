@@ -57,9 +57,11 @@ const loginUser = async (req, res) => {
       }
 
       if (isMatch) {
-        const token = jwt.sign({ userId: user._id }, CONFIG.SECRET_KEY, {
-          expiresIn: "1h",
-        });
+        const token = jwt.sign(
+          { userId: user._id, email: user.email },
+          CONFIG.SECRET_KEY,
+          { expiresIn: "1h" },
+        );
 
         const userObject = {
           token,
